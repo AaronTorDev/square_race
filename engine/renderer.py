@@ -10,6 +10,8 @@ import shutil
 import subprocess
 from typing import Literal, Sequence
 
+from engine.audio import AudioFallbackMode, DynamicAudioMixer, mux_video_and_audio
+
 import pygame
 
 from engine.physics import (
@@ -45,7 +47,10 @@ class RenderConfig:
     crf: int = 18
     preset: str = "medium"
     ffmpeg_bin: str = "ffmpeg"
-
+    audio_enabled: bool = True
+    audio_config_path: str | None = "assets/audio/audio_config.json"
+    audio_fallback: AudioFallbackMode = "synth"
+    master_volume: float | None = None
 
 @dataclass
 class _Particle:
@@ -1224,6 +1229,28 @@ def render_race_to_mp4(
     physics = RacePhysics(validated_map, seed=seed, config=physics_config)
     renderer = RaceRenderer(physics, config=cfg)
 
+    final_out = Path(output_path)
+    final_out.parent.mkdir(parents=True, exist_ok=True)
+
+    mixer: DynamicAudioMixer | None = None
+    if cfg.audio_enabled:
+        mixer = DynamicAudioMixer(
+            seed=seed,
+            world_width=float(validated_map.pixel_width),
+            config_path=cfg.audio_config_path,
+            fallback_mode=cfg.audio_fallback,
+            master_volume_override=cfg.master_volume,
+            ffmpeg_bin=cfg.ffmpeg_bin,
+        )
+
+    use_temp_mux = mixer is not None
+    video_target = (
+        final_out.with_name(f".{final_out.stem}.tmp_video.mp4")
+        if use_temp_mux
+        else final_out
+    )
+    audio_target = final_out.with_name(f".{final_out.stem}.tmp_audio.wav")
+
     frame_dt = 1.0 / cfg.fps
     max_sim_frames = int(round(max_seconds * cfg.fps))
     grace_frames = int(round(grace_after_winner * cfg.fps))
@@ -1232,45 +1259,70 @@ def render_race_to_mp4(
     first_finish_frame: int | None = None
     sim_frames_done = 0
 
-    with FFmpegPipeWriter(
-        output_path=output_path,
-        width=cfg.width,
-        height=cfg.height,
-        fps=cfg.fps,
-        crf=cfg.crf,
-        preset=cfg.preset,
-        ffmpeg_bin=cfg.ffmpeg_bin,
-    ) as writer:
-        while sim_frames_done < max_sim_frames:
-            if not renderer.consume_hitstop():
+    try:
+        with FFmpegPipeWriter(
+            output_path=video_target,
+            width=cfg.width,
+            height=cfg.height,
+            fps=cfg.fps,
+            crf=cfg.crf,
+            preset=cfg.preset,
+            ffmpeg_bin=cfg.ffmpeg_bin,
+        ) as writer:
+            while sim_frames_done < max_sim_frames:
+                if not renderer.consume_hitstop():
+                    events = physics.step_frame(substeps=cfg.substeps_per_frame)
+                    renderer.process_events(events)
+                    if mixer is not None:
+                        mixer.record_events(writer.frames_written * frame_dt, events)
+                    sim_frames_done += 1
+
+                renderer.update_visuals(frame_dt)
+                surf = renderer.render_frame(show_podium=False)
+                writer.write_surface(surf)
+
+                if physics.has_winner and first_finish_frame is None:
+                    first_finish_frame = sim_frames_done
+
+                if physics.is_race_finished:
+                    break
+
+                if (
+                    first_finish_frame is not None
+                    and (sim_frames_done - first_finish_frame) >= grace_frames
+                ):
+                    break
+
+            for _ in range(hold_frames):
                 events = physics.step_frame(substeps=cfg.substeps_per_frame)
                 renderer.process_events(events)
-                sim_frames_done += 1
+                if mixer is not None:
+                    mixer.record_events(writer.frames_written * frame_dt, events)
+                renderer.update_visuals(frame_dt)
+                surf = renderer.render_frame(show_podium=True)
+                writer.write_surface(surf)
 
-            renderer.update_visuals(frame_dt)
-            surf = renderer.render_frame(show_podium=False)
-            writer.write_surface(surf)
+            total_frames = writer.frames_written
 
-            if physics.has_winner and first_finish_frame is None:
-                first_finish_frame = sim_frames_done
-
-            if physics.is_race_finished:
-                break
-
-            if (
-                first_finish_frame is not None
-                and (sim_frames_done - first_finish_frame) >= grace_frames
-            ):
-                break
-
-        for _ in range(hold_frames):
-            events = physics.step_frame(substeps=cfg.substeps_per_frame)
-            renderer.process_events(events)
-            renderer.update_visuals(frame_dt)
-            surf = renderer.render_frame(show_podium=True)
-            writer.write_surface(surf)
-
-        total_frames = writer.frames_written
+        if mixer is not None:
+            has_audio = mixer.render_wav(audio_target, total_frames * frame_dt)
+            if has_audio:
+                mux_video_and_audio(
+                    video_path=video_target,
+                    audio_wav_path=audio_target,
+                    output_path=final_out,
+                    ffmpeg_bin=cfg.ffmpeg_bin,
+                )
+            else:
+                video_target.replace(final_out)
+    finally:
+        if use_temp_mux:
+            for tmp in (video_target, audio_target):
+                if tmp.exists():
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
 
     summary = physics.build_summary()
     return summary, total_frames

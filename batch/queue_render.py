@@ -142,6 +142,32 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Sobrescribe la cantidad de corredores.",
     )
+
+    ## Audio flags on ArgumentParser
+    parser.add_argument(
+        "--audio-config",
+        default="assets/audio/audio_config.json",
+        help="Ruta al archivo JSON de configuración dinámica de audio.",
+    )
+    parser.add_argument(
+        "--audio-fallback",
+        choices=("synth", "silent"),
+        default="synth",
+        help="Qué usar si faltan archivos de audio: 'synth' (procedural) o 'silent'.",
+    )
+    parser.add_argument(
+        "--master-volume",
+        type=float,
+        default=None,
+        help="Sobrescribe el volumen maestro (ej: 0.85).",
+    )
+    parser.add_argument(
+        "--no-audio",
+        action="store_true",
+        help="Desactiva la pista de audio en el MP4.",
+    )
+
+
     args = parser.parse_args(argv)
 
     try:
@@ -158,7 +184,12 @@ def main(argv: list[str] | None = None) -> int:
         substeps_per_frame=args.substeps,
         crf=args.crf,
         preset=args.preset,
+        audio_enabled=not args.no_audio,
+        audio_config_path=args.audio_config,
+        audio_fallback=args.audio_fallback,
+        master_volume=args.master_volume,
     )
+
     phys_cfg = PhysicsConfig(num_racers=args.racers)
 
     total = len(jobs)

@@ -1,0 +1,67 @@
+{
+  "sample_rate": 48000,
+  "master_volume": 0.9,
+  "stereo_pan_strength": 0.35,
+  "events": {
+    "bounce": {
+      "files": ["bounce.wav"],
+      "volume": 0.32,
+      "cooldown": 0.045,
+      "pitch_range": [0.92, 1.12]
+    },
+    "bounce_racer": {
+      "files": ["bounce_racer.wav"],
+      "volume": 0.38,
+      "cooldown": 0.05,
+      "pitch_range": [0.95, 1.10]
+    },
+    "block_hit": {
+      "files": ["block_hit.wav"],
+      "volume": 0.55,
+      "cooldown": 0.035,
+      "pitch_range": [0.93, 1.08]
+    },
+    "block_blocked": {
+      "files": ["block_blocked.wav"],
+      "volume": 0.34,
+      "cooldown": 0.06,
+      "pitch_range": [0.96, 1.05]
+    },
+    "block_break": {
+      "files": ["block_break.wav"],
+      "volume": 0.78,
+      "cooldown": 0.03,
+      "pitch_range": [0.90, 1.10]
+    },
+    "gate_open": {
+      "files": ["gate_open.wav"],
+      "volume": 0.85,
+      "cooldown": 0.25,
+      "pitch_range": [1.0, 1.0]
+    },
+    "door_close": {
+      "files": ["door_close.wav"],
+      "volume": 0.45,
+      "cooldown": 0.30,
+      "pitch_range": [0.96, 1.04]
+    },
+    "door_open": {
+      "files": ["door_open.wav"],
+      "volume": 0.40,
+      "cooldown": 0.30,
+      "pitch_range": [0.96, 1.04]
+    },
+    "racer_finish": {
+      "files": ["racer_finish.wav"],
+      "volume": 0.65,
+      "cooldown": 0.10,
+      "pitch_range": [1.0, 1.06]
+    },
+    "winner": {
+      "files": ["winner.wav"],
+      "volume": 0.90,
+      "cooldown": 0.50,
+      "pitch_range": [1.0, 1.0]
+    }
+  }
+}
