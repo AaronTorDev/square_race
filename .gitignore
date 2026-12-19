@@ -1,0 +1,4 @@
+out/*
+batch/__pycache__/*
+engine/__pycache__/*
+# *.gitignore

@@ -166,6 +166,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Desactiva la pista de audio en el MP4.",
     )
+    parser.add_argument(
+    "--speed",
+    type=float,
+    default=None,
+    help="Rapidez constante de los cubos en px/s (def: 560).",
+    )
 
 
     args = parser.parse_args(argv)
@@ -189,8 +195,15 @@ def main(argv: list[str] | None = None) -> int:
         audio_fallback=args.audio_fallback,
         master_volume=args.master_volume,
     )
+    # OLD 
+    # phys_cfg = PhysicsConfig(num_racers=args.racers)
 
-    phys_cfg = PhysicsConfig(num_racers=args.racers)
+    # NEW
+
+    phys_kwargs = {"num_racers": args.racers}
+    if args.speed is not None:
+        phys_kwargs["target_speed"] = args.speed
+    phys_cfg = PhysicsConfig(**phys_kwargs)
 
     total = len(jobs)
     for idx, (seed, out_path) in enumerate(jobs, start=1):
