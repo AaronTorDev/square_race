@@ -1,0 +1,121 @@
+{
+  "name": "test_map",
+  "tile_size": 48,
+  "grid": [
+    "##################",
+    "#XXRC...###..VA..#",
+    "#XSCR.#.....#AV..#",
+    "#XSRC.#.....#VA..#",
+    "######OOO.OOO#####",
+    "######OOO.OOO#####",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#................#",
+    "#.FFFFFFFFFFFFFF.#",
+    "##################"
+  ],
+  "legend": {
+    "#": {
+      "type": "solid"
+    },
+    ".": {
+      "type": "air"
+    },
+    "S": {
+      "type": "spawn"
+    },
+    "F": {
+      "type": "finish"
+    },
+    "R": {
+      "type": "breakable",
+      "hits": 3,
+      "owner": "CORAL"
+    },
+    "A": {
+      "type": "breakable",
+      "hits": 3,
+      "owner": "AMBAR"
+    },
+    "C": {
+      "type": "breakable",
+      "hits": 3,
+      "owner": "CIAN"
+    },
+    "V": {
+      "type": "breakable",
+      "hits": 3,
+      "owner": "LIMA"
+    },
+    "O": {
+      "type": "oscillating_door",
+      "id": "pulso_1",
+      "axis": "horizontal",
+      "direction": "center",
+      "start_delay": 5.0,
+      "move_duration": 1.9,
+      "hold_open": 1.5,
+      "hold_closed": 1.4,
+      "initial_state": "open"
+    },
+    "X": {
+      "type": "closing_door",
+      "id": "cierre_1",
+      "axis": "horizontal",
+      "direction": "left",
+      "start_delay": 11.0,
+      "close_duration": 9.0
+    }
+  },
+  "overrides": {
+    "1,3": {
+      "hits": 6
+    },
+    "3,3": {
+      "hits": 6
+    },
+    "2,4": {
+      "hits": 6
+    },
+    "2,3": {
+      "hits": 6
+    },
+    "1,4": {
+      "hits": 6
+    },
+    "3,4": {
+      "hits": 6
+    },
+    "1,13": {
+      "hits": 6
+    },
+    "2,14": {
+      "hits": 6
+    },
+    "3,13": {
+      "hits": 6
+    },
+    "2,13": {
+      "hits": 6
+    },
+    "1,14": {
+      "hits": 6
+    },
+    "3,14": {
+      "hits": 6
+    }
+  }
+}
